@@ -1,0 +1,13 @@
+{
+  "size": 81,
+  "radius": 2,
+  "approach": [-28, -20, -12, -4],
+  "outgoing": {"continue": [4, 12, 20], "reverse": [-12, -20, -28]},
+  "lane_gaps": [6, 10],
+  "axes": ["x", "y"],
+  "polarities": [0, 1],
+  "flash": ["valid", "swapped", "absent"],
+  "modes": ["binding", "binding_no_live", "nearest"],
+  "live_gate": 11.0,
+  "wide_gate": 17.0
+}

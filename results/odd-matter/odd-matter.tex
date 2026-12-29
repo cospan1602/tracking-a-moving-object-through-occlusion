@@ -1,0 +1,101 @@
+% Adapted from report/note.tex for a 4:3 landscape poster.
+\pdfinfoomitdate=1
+\documentclass[10pt]{article}
+\usepackage[paperwidth=16in,paperheight=12in,margin=.5in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,graphicx,xcolor,microtype,ragged2e,calc}
+\usepackage[hidelinks,pdfauthor={}]{hyperref}
+\pagestyle{empty}
+\providecommand{\Byline}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newlength{\colw}\setlength{\colw}{3.525in}
+\newlength{\widew}\setlength{\widew}{7.35in}
+\newlength{\colh}\newlength{\lowerh}
+\newsavebox{\headbox}\newsavebox{\topbox}
+% Stretch goes above each heading, so every column ends on the same line.
+\newcommand{\band}[1]{\par\vspace{10pt plus 1fil}\bandtop{#1}}
+\newcommand{\bandtop}[1]{{\setlength{\fboxsep}{6pt}\noindent\colorbox{black}{%
+\makebox[\dimexpr\linewidth-12pt\relax]{\color{white}\sffamily\bfseries\large\raisebox{0pt}[9pt][0pt]{#1}}}}\par\nobreak\vspace{3pt}}
+\newcommand{\panel}[2]{\par\vspace{2pt}\noindent\includegraphics[width=\linewidth]{#1.pdf}\par
+{\fontsize{11}{13.2}\selectfont\textbf{Figure \stepcounter{figure}\thefigure.} #2\par}\vspace{3pt}}
+\newcommand{\colset}{\RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}}
+\begin{document}
+\fontsize{12.6}{15.8}\selectfont
+\begin{lrbox}{\headbox}\begin{minipage}{\textwidth}\centering
+{\bfseries\fontsize{32}{37}\selectfont Tracking a moving object through occlusion\par}
+\vspace{3pt}
+{\fontsize{21}{25}\selectfont How a hidden turn affects identity recovery\par}
+\vspace{9pt}
+{\sffamily\large \Byline Odd Matter\quad $\cdot$\quad Independent research\par}
+\vspace{8pt}\hrule height 1pt
+\end{minipage}\end{lrbox}
+\setlength{\colh}{\textheight-\ht\headbox-\dp\headbox-20pt}
+\noindent\usebox{\headbox}\par\nointerlineskip\vspace{14pt}
+\noindent
+\begin{minipage}[t][\colh][s]{\colw}\colset
+\bandtop{1 \quad ABSTRACT}
+When a disk passes behind a screen, the visible part shrinks. Its center can appear to slow down even when the disk keeps moving at the same speed.
+
+We tested whether retaining the last velocity estimate as the disk disappears helps a tracker recover its original label. Four trackers saw the same 500 simulated scenes.
+
+The edge rule recovered the label in every trial with turns up to $30^\circ$. At $60^\circ$, it succeeded in only 13 of 100 trials. A reliable estimate at entry can still lead the tracker to the wrong exit.
+\band{2 \quad THE TASK}
+A target disk of radius 4 pixels crosses a screen 12 pixels wide. Two other disks move in separate starting lanes. All disks appear on a $128\times96$ pixel grid.
+\panel{paths}{Target paths for one seed. Gray marks the screen. The simulator turns the disk near the midpoint. Vertical coordinates increase downward. Other disks are omitted.}
+The target moves at 1.6 pixels per frame plus random positional jitter. Each trial lasts 38 frames. The trackers receive only the pixel grid. We reuse seeds 91000 through 91099 at each angle.
+\end{minipage}\hfill
+\begin{minipage}[t][\colh][s]{\colw}\colset
+\bandtop{3 \quad FOUR TRACKERS}
+\textbf{Position.} Match each visible patch to a nearby track. Hold its position while hidden.
+
+\textbf{Velocity.} Estimate motion from successive patch centers and project the track forward while hidden.
+
+\textbf{Edge rule.} Predict the next position during matching. When visible area falls below 88\% of the reference area, advance using the previous velocity. Adjust the position again as the disk emerges.
+
+\textbf{Edge + bridge.} Also merge nearby fragments aligned with the direction of travel.
+\band{4 \quad WHAT THE EDGE CHANGES}
+\panel{speed}{One straight trial, seed 91000. Shading marks partial disappearance. The disk becomes fully hidden at frame 15.}
+As the disk disappears, the velocity tracker follows the shrinking patch. Its horizontal speed estimate falls from 1.72 to 0.78 pixels per frame. The edge rule holds the estimate at 1.72.
+
+The velocity and edge trackers differ in how they match patches and handle reappearance as well as how they estimate speed. This example illustrates one possible source of error.
+\end{minipage}\hfill
+\begin{minipage}[t][\colh][t]{\widew}\colset
+\begin{lrbox}{\topbox}\begin{minipage}[t]{\widew}\colset
+\bandtop{5 \quad LABEL RECOVERY AFTER A HIDDEN TURN}
+\panel{recovery}{Each point represents 100 synthetic trials. Bars show pointwise 95\% Wilson intervals. Symbols are offset horizontally to separate overlapping estimates. The same seeds recur across angles and trackers.}
+\textbf{Both simpler trackers failed even on straight paths.} With the edge rule, recovery stayed high through $45^\circ$ and fell by 81 percentage points between $45^\circ$ and $60^\circ$.\par
+\end{minipage}\end{lrbox}
+\setlength{\lowerh}{\colh-\ht\topbox-\dp\topbox-14pt}
+\noindent\usebox{\topbox}\par\nointerlineskip\vspace{14pt}
+\noindent
+\begin{minipage}[t][\lowerh][s]{\colw}\colset
+\bandtop{6 \quad HOW WE SCORED A TRIAL}
+We compared the nearest active label within 7.5 pixels of the true center at frames 0 and 37. A missing label counts as failure.
+
+All 500 targets disappeared completely and cleared the far edge by the final frame. We excluded no trials.
+
+\vspace{0pt plus 1fil}
+{\fontsize{11}{13.2}\selectfont\textbf{Table 1.} Recovered labels per 100 trials.\par}
+{\renewcommand{\arraystretch}{1.3}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Turn & $0^\circ$ & $15^\circ$ & $30^\circ$ & $45^\circ$ & $60^\circ$\\\midrule
+Position &0&0&0&0&0\\
+Velocity &0&0&0&0&0\\
+Edge rule &100&100&100&94&13\\
+Edge + bridge &100&100&100&95&13\\\bottomrule
+\end{tabular*}\par}
+\vspace{4pt plus 1fil}
+The bridge added one net recovery across 500 scenes. A wider range of screen widths could reveal when fragment merging helps.
+\end{minipage}\hfill
+\begin{minipage}[t][\lowerh][s]{\colw}\colset
+\bandtop{7 \quad INTERPRETATION}
+A label can survive a period without visual input when the predicted path stays close to the actual path. An abrupt turn breaks that assumption.
+
+Endpoint agreement can miss temporary label swaps. The results apply to this simulator and its matching thresholds. They cannot establish how neurons encode identity.
+\band{8 \quad NEXT TEST}
+Vary the matching radius and screen width independently. Score every visible frame after reappearance to distinguish a brief swap from permanent loss.
+\band{9 \quad SOURCE}
+{\normalsize D. Tsao, \href{https://astera.org/understanding-and-engineering-consciousness/}{\textit{Understanding and engineering consciousness}}, Astera Institute, Part 1, Figs.~1--2. The proposal for persistent object tracking motivated this independent simulation.\par}
+\end{minipage}
+\end{minipage}
+\end{document}
