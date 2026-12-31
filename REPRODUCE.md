@@ -85,3 +85,11 @@ The project draws on Doris Tsao’s [*Understanding and engineering consciousnes
 The poster and diagram use Latin Modern. See the [font notice](FONT-NOTICE.txt) for attribution and licensing.
 
 The ARIS, Python, Codex and Gemini marks in the diagram identify tools used in this work. They belong to their owners, are not covered by the MIT license, and do not imply endorsement.
+
+## Visible-position decoder
+
+The separate [decoder](src/visible_decoder.py) tests whether a prediction follows two successive visible positions. It uses the circular position codes from [Patel, Jarvis and Nagel, Experiment 2](https://doi.org/10.7910/DVN/5J1FB5). No recordings, fitted weights or empirical results are included.
+
+Fit with `predict(X_train, Y_train, X_test)`. Each row of X is a feature vector. Y contains cosine and sine of the training angle. Scaling uses training rows only. For each test trajectory, supply two unit predictions in chronological order and use `targets` on its three motion codes (start, early, late, each 51–90). `diagnostics` returns the three observed scores and their shuffled reference values. Positive order advantage favors the true order over reversal. A constant prediction scores zero on this contrast. These checks do not establish tracking during occlusion.
+
+Run `python -m pytest -q tests/test_visible_decoder.py` to check the geometry and score invariants.
